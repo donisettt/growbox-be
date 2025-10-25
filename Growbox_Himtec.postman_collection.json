@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "Growbox_Himtec",
+    "_postman_id": "growbox-himtec-collection",
+    "description": "Collection untuk testing fitur File Management (folders, categories, files) - Laravel 12 + JWT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Doni\",\n  \"username\": \"donisett\",\n  \"email\": \"doni@mail.com\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/register", "host": ["{{base_url}}"], "path": ["api","register"] }
+      }
+    },
+    {
+      "name": "Login User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"donisett\",\n  \"password\": \"123456\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/login", "host": ["{{base_url}}"], "path": ["api","login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if(json.token){",
+              "    pm.environment.set('token', json.token);",
+              "    console.log('Token saved to environment');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Category",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"name\": \"catatan\" }" },
+        "url": { "raw": "{{base_url}}/api/categories", "host": ["{{base_url}}"], "path": ["api","categories"] }
+      }
+    },
+    {
+      "name": "List Categories",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/api/categories", "host": ["{{base_url}}"], "path": ["api","categories"] }
+      }
+    },
+    {
+      "name": "Create Folder (root)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"name\": \"Tugas Semester\" }" },
+        "url": { "raw": "{{base_url}}/api/folders", "host": ["{{base_url}}"], "path": ["api","folders"] }
+      }
+    },
+    {
+      "name": "List Folders (root)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/api/folders", "host": ["{{base_url}}"], "path": ["api","folders"] }
+      }
+    },
+    {
+      "name": "Upload File (form-data)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "file", "type": "file", "src": "" },
+            { "key": "folder_id", "type": "text", "value": "" },
+            { "key": "category_id", "type": "text", "value": "" }
+          ]
+        },
+        "url": { "raw": "{{base_url}}/api/files", "host": ["{{base_url}}"], "path": ["api","files"] }
+      }
+    },
+    {
+      "name": "List Files",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/api/files", "host": ["{{base_url}}"], "path": ["api","files"] }
+      }
+    },
+    {
+      "name": "Download File",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/api/files/{{file_id}}/download", "host": ["{{base_url}}"], "path": ["api","files","{{file_id}}","download"] }
+      }
+    },
+    {
+      "name": "Delete File",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": { "raw": "{{base_url}}/api/files/{{file_id}}", "host": ["{{base_url}}"], "path": ["api","files","{{file_id}}"] }
+      }
+    },
+    {
+      "name": "Move File to Folder",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"folder_id\": \"{{folder_id}}\" }" },
+        "url": { "raw": "{{base_url}}/api/files/{{file_id}}/move", "host": ["{{base_url}}"], "path": ["api","files","{{file_id}}","move"] }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "file_id", "value": "" },
+    { "key": "folder_id", "value": "" }
+  ]
+}
